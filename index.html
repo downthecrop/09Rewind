@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>2009Scape Wrapped</title>
+    <link
+      rel="preconnect"
+      href="https://fonts.googleapis.com"
+    />
+    <link
+      rel="preconnect"
+      href="https://fonts.gstatic.com"
+      crossorigin
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Archivo:wght@600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./style.css" />
+    <script
+      src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"
+      defer
+    ></script>
+    <script type="module" src="./js/main.js"></script>
+  </head>
+  <body>
+    <div id="app">
+      <main class="page">
+        <section class="hero">
+          <p class="eyebrow">2009Scape Wrapped · 2025</p>
+          <h1>Relive your year in Gielinor</h1>
+          <p class="lede">
+            Drop in your username and we will compare the January 2025 capture
+            to today to see how far you have climbed.
+          </p>
+          <form class="lookup" @submit.prevent="handleSubmit">
+            <input
+              v-model="username"
+              name="username"
+              autocomplete="off"
+              placeholder="Type your username"
+              aria-label="Username"
+            />
+            <button type="submit">Unwrap me</button>
+          </form>
+        </section>
+
+        <section v-if="errorMessage" class="card error-card">
+          <p class="eyebrow">Heads up</p>
+          <p class="lede">{{ errorMessage }}</p>
+        </section>
+
+        <section v-if="loading" class="card loading-card">
+          <div class="spinner"></div>
+          <p>Crunching numbers…</p>
+        </section>
+
+        <section v-if="profile" class="card wrapped-card" id="wrapped-card">
+          <div class="wrapped-header" data-html2canvas-ignore="true">
+            <div>
+              <p class="eyebrow">Your 2009Scape story</p>
+              <h2>{{ profile.displayName }}</h2>
+              <p class="muted">January 2025 capture → Today</p>
+            </div>
+            <div class="share" data-html2canvas-ignore>
+              <button class="ghost" @click="saveScreenshot">Save screenshot</button>
+              <p class="muted tiny">Perfect for Discord shares</p>
+            </div>
+          </div>
+
+          <div class="panel combo-panel">
+            <div class="combo-header">
+              <div class="icon-title">
+                <img
+                  class="skill-icon"
+                  src="https://2009scape.org/site/img/hiscores/skill_icon_summoning1eccb.gif"
+                  alt="summoning"
+                />
+                <h3>{{ profile.displayName }}</h3>
+              </div>
+              <div
+                v-if="overallMovement"
+                class="movement-pill"
+                :class="{
+                  fresh: overallMovement.oldRank === null,
+                  down: overallMovement.movement < 0,
+                  neutral: overallMovement.movement === 0
+                }"
+                >
+                <span v-if="overallMovement.oldRank === null">New · #{{ overallMovement.newRank }}</span>
+                <span v-else-if="overallMovement.movement > 0">Up to #{{ overallMovement.newRank }} (+{{ overallMovement.movement }})</span>
+                <span v-else-if="overallMovement.movement === 0">Holding #{{ overallMovement.newRank }}</span>
+                <span v-else>Down to #{{ overallMovement.newRank }} ({{ overallMovement.movement }})</span>
+              </div>
+            </div>
+            <div class="combo-grid">
+              <div class="combo-card">
+                <p class="label">Total XP gained</p>
+                <p class="stat-number">{{ formatNumber(profile.totalXpGained) }}</p>
+                <p class="muted small">Now at {{ formatNumber(profile.totalNewXp) }} XP</p>
+              </div>
+              <div class="combo-card">
+                <p class="label">Levels gained</p>
+                <p class="stat-number">{{ formatNumber(profile.levelsGained) }}</p>
+                <p class="muted small">{{ formatNumber(profile.totalNewLevel) }} total levels</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="layout-grid tall-grid">
+            <div class="stack">
+              <div class="panel favorite">
+                <div class="section-head">
+                  <div class="icon-title">
+                    <img
+                      class="skill-icon"
+                      :src="skillIcon(profile.favouriteSkill.name)"
+                      :alt="profile.favouriteSkill.name"
+                    />
+                    <div>
+                      <p class="eyebrow">Favorite skill</p>
+                      <h3>{{ titleCase(profile.favouriteSkill.name) }}</h3>
+                      <p class="muted">
+                        {{ formatNumber(profile.favouriteSkill.xpGained) }} XP gained ·
+                        Lv {{ profile.favouriteSkill.oldLevel }} → {{ profile.favouriteSkill.newLevel }}
+                      </p>
+                    </div>
+                  </div>
+                  <div
+                    v-if="profile.favouriteSkill.levelGained > 0"
+                    class="burst"
+                  >
+                    +{{ formatNumber(profile.favouriteSkill.levelGained) }} lvls
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel fill-panel">
+                <div class="section-head">
+                  <div>
+                    <p class="eyebrow">XP skyline</p>
+                    <h3>Gains at a glance</h3>
+                    <p class="muted">Top skills by XP gained this year</p>
+                  </div>
+                </div>
+                <div v-if="skylineSpec.bars.length" class="sparkline">
+                  <svg
+                    :viewBox="'0 0 ' + skylineSpec.width + ' ' + skylineSpec.height"
+                    preserveAspectRatio="none"
+                  >
+                    <g v-for="bar in skylineSpec.bars" :key="bar.name">
+                      <defs>
+                        <linearGradient :id="'gradSky-' + bar.name" x1="0" y1="0" x2="1" y2="0">
+                          <stop offset="0%" :stop-color="bar.color" />
+                          <stop offset="100%" stop-color="#ffffff" />
+                        </linearGradient>
+                      </defs>
+                      <rect
+                        x="0"
+                        :y="bar.y"
+                        :width="bar.width"
+                        height="18"
+                        rx="6"
+                        :fill="'url(#gradSky-' + bar.name + ')'"
+                      />
+                      <text
+                        :x="bar.width + 4"
+                        :y="bar.y + 13"
+                        class="spark-label"
+                        alignment-baseline="middle"
+                      >
+                        {{ formatCompact(bar.xpGained) }}
+                      </text>
+                    </g>
+                  </svg>
+                </div>
+                <p v-else class="muted">We need more XP data to draw the skyline.</p>
+                <div v-if="skylineSpec.bars.length" class="sparkline-labels">
+                  <div
+                    v-for="pt in skylineSpec.bars"
+                    :key="pt.name + '-label'"
+                    class="sparkline-label"
+                  >
+                    <img
+                      class="skill-icon small-icon"
+                      :src="skillIcon(pt.name)"
+                      :alt="pt.name"
+                    />
+                    <span>{{ shortSkill(pt.name) }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+              <div class="panel tall-panel">
+              <div class="section-head">
+                <div>
+                  <p class="eyebrow">Leaderboard glow up</p>
+                  <h3>Top 100 movements</h3>
+                </div>
+              </div>
+              <div v-if="profile.movements.length" class="movement-stack">
+                <div
+                  v-for="move in profile.movements.slice(0, 5)"
+                  :key="move.label"
+                  class="movement-row"
+                >
+                  <div class="icon-title">
+                    <img
+                      class="skill-icon"
+                      :src="movementIcon(move.label)"
+                      :alt="move.label"
+                    />
+                    <div>
+                      <p class="label">{{ move.label }}</p>
+                      <p class="muted small">{{ moveCopy(move) }}</p>
+                    </div>
+                  </div>
+                  <div
+                    class="movement-pill"
+                    :class="{
+                      fresh: move.oldRank === null,
+                      down: move.movement < 0,
+                      neutral: move.movement === 0
+                    }"
+                  >
+                    <span v-if="move.oldRank === null">New · #{{ move.newRank }}</span>
+                    <span v-else-if="move.movement > 0">▲ {{ move.movement }}</span>
+                    <span v-else-if="move.movement === 0">•</span>
+                    <span v-else>▼ {{ Math.abs(move.movement) }}</span>
+                  </div>
+                </div>
+              </div>
+              <p v-else class="muted">No top 100 finishes yet — keep grinding!</p>
+            </div>
+          </div>
+
+          <div class="layout-grid two-grid">
+            <div class="panel">
+              <div class="section-head">
+                <div>
+                  <p class="eyebrow">Biggest climbs</p>
+                  <h3>Top 3 skills</h3>
+                  <p class="muted">Ranked by XP gained this year</p>
+                </div>
+              </div>
+              <div
+                v-for="skill in profile.topSkillGains"
+                :key="skill.name"
+                class="bar-row"
+              >
+                <div class="bar-label">
+                  <div class="icon-title">
+                    <img
+                      class="skill-icon"
+                      :src="skillIcon(skill.name)"
+                      :alt="skill.name"
+                    />
+                    <span class="skill-name">{{ titleCase(skill.name) }}</span>
+                  </div>
+                  <span class="muted">{{ formatCompact(skill.xpGained) }} XP</span>
+                </div>
+                <div class="bar-track">
+                  <div
+                    class="bar-fill"
+                    :style="{ width: skillBarWidth(skill, profile.topSkillGains[0].xpGained) }"
+                  ></div>
+                </div>
+                <p class="muted tiny">
+                  Lv {{ skill.oldLevel }} → {{ skill.newLevel }}
+                  · +{{ formatNumber(skill.levelGained) }} levels
+                </p>
+              </div>
+            </div>
+
+            <div class="panel lane-panel">
+              <div class="section-head">
+                <p class="eyebrow">Leaderboard lane</p>
+              </div>
+              <div v-if="leaderboardSpot">
+                <div
+                  v-for="entry in leaderboardSpot.entries"
+                  :key="entry.player"
+                  class="lane-row"
+                  :class="{ self: entry.self }"
+                >
+                  <div>
+                    <p class="label">
+                      <span
+                        v-if="entry.self && overallMovement"
+                        class="chev"
+                        :class="{
+                          up: overallMovement.movement > 0,
+                          down: overallMovement.movement < 0,
+                          flat: overallMovement.movement === 0
+                        }"
+                      >
+                        <span v-if="overallMovement.movement > 0">▲</span>
+                        <span v-else-if="overallMovement.movement < 0">▼</span>
+                        <span v-else>•</span>
+                      </span>
+                      #{{ entry.rank }} · {{ entry.player }}
+                    </p>
+                    <p class="muted tiny">{{ formatCompact(entry.experience) }} XP</p>
+                  </div>
+                  <span class="chip lane-chip" :class="{ self: entry.self }">Lv {{ entry.level }}</span>
+                </div>
+              </div>
+              <p v-else class="muted">Not in the top 100 overall yet — keep pushing!</p>
+            </div>
+          </div>
+
+          <div class="panel dev-card" v-if="gitlabData">
+            <div class="section-head compact-head">
+              <div>
+                <p class="eyebrow">2009Scape GitLab stats</p>
+              </div>
+            </div>
+            <div class="dev-list">
+              <p class="label">
+                Top committers · {{ formatNumber(gitlabData.high_level_stats.total_commits) }}
+                total ({{ formatNumber(gitlabData.high_level_stats.unique_commit_authors) }} authors)
+              </p>
+              <div class="chips">
+                <span
+                  v-for="author in topCommitters"
+                  :key="author.author"
+                  class="chip"
+                >
+                  {{ author.author }} · #{{ author.commits }}
+                </span>
+              </div>
+            </div>
+            <div class="dev-list">
+              <p class="label">Top merge requests</p>
+              <div class="chips">
+                <span
+                  v-for="author in topMergeAuthors"
+                  :key="author.author"
+                  class="chip soft"
+                >
+                  {{ author.author }} · {{ author.merge_requests_created }}
+                </span>
+              </div>
+            </div>
+            <div class="dev-list" v-if="topLineTactician">
+              <p class="label">
+                Most lines · +{{ formatCompact(gitlabData.high_level_stats.total_lines_added) }}
+                / -{{ formatCompact(gitlabData.high_level_stats.total_lines_removed) }}
+                (Net {{ formatCompact(gitlabData.high_level_stats.net_lines) }})
+              </p>
+              <div class="chips">
+                <span
+                  v-for="author in topLineHeroes"
+                  :key="author.author"
+                  class="chip"
+                >
+                  {{ author.author }} · {{ formatCompact(author.total_lines_touched) }}
+                </span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>
