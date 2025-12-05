@@ -272,6 +272,16 @@ const movementIcon = (label) => {
   return skillIcon(key);
 };
 
+const buildDummyOldData = () => {
+  const skills = SKILL_NAMES.map((_, idx) => ({
+    id: String(idx),
+    experience: "0.0",
+    static: "1",
+    dynamic: "1",
+  }));
+  return { skills, info: {} };
+};
+
     const fetchJson = async (path) => {
       const response = await fetch(path);
       if (!response.ok) {
@@ -435,9 +445,8 @@ const movementIcon = (label) => {
         try {
           oldData = await fetchPlayer("OLD_player_saves", cleaned);
         } catch (err) {
-          errorMessage.value =
-            "Sorry, your account doesn't exist in the January 2025 capture. Try again next year!";
-          return;
+          // If no historical data, fall back to a zeroed snapshot so everyone can play.
+          oldData = buildDummyOldData();
         }
 
         let newData;
