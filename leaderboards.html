@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>XP leaderboards · 2009Scape Wrapped 2026</title>
+    <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./skill-icons.css" />
+    <script type="module" src="./js/leaderboards.js"></script>
+  </head>
+  <body>
+    <main class="page ladder-page">
+      <a href="./" class="xp-link">← Wrapped 2026</a>
+      <header class="ladder-header">
+        <h1>XP leaderboards</h1>
+        <p class="muted">December 2026 · Rank changes since December 2025</p>
+      </header>
+      <div id="ladder-app" v-cloak>
+        <nav class="ladder-tabs" aria-label="Leaderboard category">
+          <a :href="ladderUrl()" :aria-current="skill ? null : 'page'">Total XP</a>
+          <a :href="ladderUrl('attack')" :aria-current="skill ? 'page' : null">By skill</a>
+        </nav>
+
+        <section class="card ladder-card" aria-labelledby="ladder-heading">
+          <div class="ladder-controls">
+            <h2 class="ladder-title" id="ladder-heading">
+              <span v-if="skill" class="skill-icon" :class="skillIconClass(skill)" aria-hidden="true"></span>
+              {{ skill ? titleCase(skill) : "Total XP" }} ladder
+            </h2>
+            <div class="ladder-filters">
+              <form v-if="skill" action="./leaderboards.html" method="get">
+                <label for="ladder-skill">Skill</label>
+                <select id="ladder-skill" name="skill" :value="skill" @change="$event.currentTarget.form.requestSubmit()">
+                  <option v-for="choice in skills" :key="choice" :value="choice">{{ titleCase(choice) }}</option>
+                </select>
+              </form>
+              <div>
+                <label for="ladder-search">Find a player</label>
+                <input id="ladder-search" v-model="query" type="search" placeholder="Username" />
+              </div>
+            </div>
+          </div>
+
+          <p v-if="loading" class="muted" role="status">Loading the ladder…</p>
+          <p v-else-if="error" role="alert">{{ error }}</p>
+          <template v-else>
+            <p v-if="!matched.length" class="muted" role="status">No matching players.</p>
+            <template v-else>
+              <p class="ladder-summary muted small" role="status">
+                {{ formatNumber(firstRow) }}–{{ formatNumber(lastRow) }} of {{ formatNumber(matched.length) }} players
+              </p>
+              <table class="ladder-table" aria-labelledby="ladder-heading">
+                <thead>
+                  <tr>
+                    <th scope="col">Rank</th>
+                    <th scope="col">Player</th>
+                    <th scope="col">Total XP</th>
+                    <th scope="col">XP gained</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="row in visibleRows" :key="row.player">
+                    <td>{{ formatNumber(row.rank) }}</td>
+                    <th scope="row">
+                      <span class="ladder-player">
+                        <a :href="reportUrl(row.player)">{{ row.player }}</a>
+                        <span
+                          v-if="row.movement"
+                          class="rank-delta"
+                          :class="row.movement.direction"
+                          :title="row.movement.description"
+                        >
+                          <span aria-hidden="true">{{ row.movement.label }}</span>
+                          <span class="sr-only">{{ row.movement.description }}</span>
+                        </span>
+                      </span>
+                    </th>
+                      <td :title="formatNumber(row.experience) + ' XP'">{{ formatCompact(row.experience) }}</td>
+                      <td class="skill-gain" :title="formatNumber(row.gained) + ' XP gained'">{{ row.gained > 0 ? '+' : '' }}{{ formatCompact(row.gained) }}</td>
+                  </tr>
+                </tbody>
+              </table>
+              <nav class="ladder-pagination" v-if="pageCount > 1" aria-label="Leaderboard pages">
+                <button type="button" class="ghost" :disabled="page === 1" @click="page -= 1">Previous</button>
+                <label class="ladder-page-number">
+                  Page <input type="number" min="1" :max="pageCount" :value="page" @change="jumpToPage" />
+                  of {{ formatNumber(pageCount) }}
+                </label>
+                <button type="button" class="ghost" :disabled="page === pageCount" @click="page += 1">Next</button>
+              </nav>
+            </template>
+          </template>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>

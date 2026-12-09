@@ -1,368 +1,362 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>2009Scape Wrapped</title>
-    <link
-      rel="preconnect"
-      href="https://fonts.googleapis.com"
-    />
-    <link
-      rel="preconnect"
-      href="https://fonts.gstatic.com"
-      crossorigin
-    />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Archivo:wght@600&display=swap"
-      rel="stylesheet"
-    />
-    <link rel="stylesheet" href="./style.css" />
-    <script
-      src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"
-      defer
-    ></script>
-    <script type="module" src="./js/main.js"></script>
-  </head>
-  <body>
-    <div id="app">
-      <main class="page">
-        <section class="hero">
-          <p class="eyebrow">2009Scape Wrapped · 2025</p>
-          <h1>Relive your year in Gielinor</h1>
-          <p class="lede">
-            Drop in your username and we will compare the January 2025 capture
-            to today to see how far you have climbed.
-          </p>
-          <form class="lookup" @submit.prevent="handleSubmit">
-            <input
-              v-model="username"
-              name="username"
-              autocomplete="off"
-              placeholder="Type your username"
-              aria-label="Username"
-            />
-            <button type="submit">Unwrap me</button>
-          </form>
-        </section>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2009Scape Wrapped 2026</title>
+  <link rel="stylesheet" href="./style.css" />
+  <link rel="stylesheet" href="./skill-icons.css" />
+  <script>
+        const player = new URLSearchParams(location.search).get("player");
+        if (player) location.replace("./report.html?player=" + encodeURIComponent(player));
+      </script>
+</head>
+<body>
+  <main class="page home-page">
+    <section class="hero">
+  <div class="hero-copy">
+    <p class="eyebrow">2009Scape Wrapped · 2026</p>
+    <h1>Relive your year <span>in Gielinor</span></h1>
+    <p class="lede">See how your XP, skills, and rankings changed from December 2025 to December 2026.</p>
+    <form class="lookup" action="./report.html" method="get">
+      <input
+        name="player"
+        required
+        autocomplete="off"
+        placeholder="Your username"
+        aria-label="Username"
+      />
+      <button type="submit">Unwrap me</button>
+    </form>
+  </div>
+  <aside class="account-spotlight" aria-labelledby="account-heading">
+  <div class="account-content">
+    <h2 class="eyebrow" id="account-heading">New to the hiscores</h2>
+    <p class="account-count">5,928</p>
+    <p class="account-note">Accounts newly recorded since the December 2025 capture.</p>
+  </div>
+</aside>
+</section>
 
-        <section v-if="errorMessage" class="card error-card">
-          <p class="eyebrow">Heads up</p>
-          <p class="lede">{{ errorMessage }}</p>
-        </section>
-
-        <section v-if="loading" class="card loading-card">
-          <div class="spinner"></div>
-          <p>Crunching numbers…</p>
-        </section>
-
-        <section v-if="profile" class="card wrapped-card" id="wrapped-card">
-          <div class="wrapped-header" data-html2canvas-ignore="true">
-            <div>
-              <p class="eyebrow">Your 2009Scape story</p>
-              <h2>{{ profile.displayName }}</h2>
-              <p class="muted">January 2025 capture → Today</p>
-            </div>
-            <div class="share" data-html2canvas-ignore>
-              <button class="ghost" @click="saveScreenshot">Save screenshot</button>
-              <p class="muted tiny">Perfect for Discord shares</p>
-            </div>
-          </div>
-
-          <div class="panel combo-panel">
-            <div class="combo-header">
-              <div class="icon-title">
-                <img
-                  class="skill-icon"
-                  src="https://2009scape.org/site/img/hiscores/skill_icon_summoning1eccb.gif"
-                  alt="summoning"
-                />
-                <h3>{{ profile.displayName }}</h3>
-              </div>
-              <div
-                v-if="overallMovement"
-                class="movement-pill"
-                :class="{
-                  fresh: overallMovement.oldRank === null,
-                  down: overallMovement.movement < 0,
-                  neutral: overallMovement.movement === 0
-                }"
-                >
-                <span v-if="overallMovement.oldRank === null">New · #{{ overallMovement.newRank }}</span>
-                <span v-else-if="overallMovement.movement > 0">Up to #{{ overallMovement.newRank }} (+{{ overallMovement.movement }})</span>
-                <span v-else-if="overallMovement.movement === 0">Holding #{{ overallMovement.newRank }}</span>
-                <span v-else>Down to #{{ overallMovement.newRank }} ({{ overallMovement.movement }})</span>
-              </div>
-            </div>
-            <div class="combo-grid">
-              <div class="combo-card">
-                <p class="label">Total XP gained</p>
-                <p class="stat-number">{{ formatNumber(profile.totalXpGained) }}</p>
-                <p class="muted small">Now at {{ formatNumber(profile.totalNewXp) }} XP</p>
-              </div>
-              <div class="combo-card">
-                <p class="label">Levels gained</p>
-                <p class="stat-number">{{ formatNumber(profile.levelsGained) }}</p>
-                <p class="muted small">{{ formatNumber(profile.totalNewLevel) }} total levels</p>
-              </div>
-            </div>
-          </div>
-
-          <div class="layout-grid tall-grid">
-            <div class="stack">
-              <div class="panel favorite">
-                <div class="section-head">
-                  <div class="icon-title">
-                    <img
-                      class="skill-icon"
-                      :src="skillIcon(profile.favouriteSkill.name)"
-                      :alt="profile.favouriteSkill.name"
-                    />
-                    <div>
-                      <p class="eyebrow">Favorite skill</p>
-                      <h3>{{ titleCase(profile.favouriteSkill.name) }}</h3>
-                      <p class="muted">
-                        {{ formatNumber(profile.favouriteSkill.xpGained) }} XP gained ·
-                        Lv {{ profile.favouriteSkill.oldLevel }} → {{ profile.favouriteSkill.newLevel }}
-                      </p>
-                    </div>
-                  </div>
-                  <div
-                    v-if="profile.favouriteSkill.levelGained > 0"
-                    class="burst"
-                  >
-                    +{{ formatNumber(profile.favouriteSkill.levelGained) }} lvls
-                  </div>
-                </div>
-              </div>
-
-              <div class="panel fill-panel">
-                <div class="section-head">
-                  <div>
-                    <p class="eyebrow">XP skyline</p>
-                    <h3>Gains at a glance</h3>
-                    <p class="muted">Top skills by XP gained this year</p>
-                  </div>
-                </div>
-                <div v-if="skylineSpec.bars.length" class="sparkline">
-                  <svg
-                    :viewBox="'0 0 ' + skylineSpec.width + ' ' + skylineSpec.height"
-                    preserveAspectRatio="none"
-                  >
-                    <g v-for="bar in skylineSpec.bars" :key="bar.name">
-                      <defs>
-                        <linearGradient :id="'gradSky-' + bar.name" x1="0" y1="0" x2="1" y2="0">
-                          <stop offset="0%" :stop-color="bar.color" />
-                          <stop offset="100%" stop-color="#ffffff" />
-                        </linearGradient>
-                      </defs>
-                      <rect
-                        x="0"
-                        :y="bar.y"
-                        :width="bar.width"
-                        height="18"
-                        rx="6"
-                        :fill="'url(#gradSky-' + bar.name + ')'"
-                      />
-                      <text
-                        :x="bar.width + 4"
-                        :y="bar.y + 13"
-                        class="spark-label"
-                        alignment-baseline="middle"
-                      >
-                        {{ formatCompact(bar.xpGained) }}
-                      </text>
-                    </g>
-                  </svg>
-                </div>
-                <p v-else class="muted">We need more XP data to draw the skyline.</p>
-                <div v-if="skylineSpec.bars.length" class="sparkline-labels">
-                  <div
-                    v-for="pt in skylineSpec.bars"
-                    :key="pt.name + '-label'"
-                    class="sparkline-label"
-                  >
-                    <img
-                      class="skill-icon small-icon"
-                      :src="skillIcon(pt.name)"
-                      :alt="pt.name"
-                    />
-                    <span>{{ shortSkill(pt.name) }}</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-              <div class="panel tall-panel">
-              <div class="section-head">
-                <div>
-                  <p class="eyebrow">Leaderboard glow up</p>
-                  <h3>Top 100 movements</h3>
-                </div>
-              </div>
-              <div v-if="profile.movements.length" class="movement-stack">
-                <div
-                  v-for="move in profile.movements.slice(0, 5)"
-                  :key="move.label"
-                  class="movement-row"
-                >
-                  <div class="icon-title">
-                    <img
-                      class="skill-icon"
-                      :src="movementIcon(move.label)"
-                      :alt="move.label"
-                    />
-                    <div>
-                      <p class="label">{{ move.label }}</p>
-                      <p class="muted small">{{ moveCopy(move) }}</p>
-                    </div>
-                  </div>
-                  <div
-                    class="movement-pill"
-                    :class="{
-                      fresh: move.oldRank === null,
-                      down: move.movement < 0,
-                      neutral: move.movement === 0
-                    }"
-                  >
-                    <span v-if="move.oldRank === null">New · #{{ move.newRank }}</span>
-                    <span v-else-if="move.movement > 0">▲ {{ move.movement }}</span>
-                    <span v-else-if="move.movement === 0">•</span>
-                    <span v-else>▼ {{ Math.abs(move.movement) }}</span>
-                  </div>
-                </div>
-              </div>
-              <p v-else class="muted">No top 100 finishes yet — keep grinding!</p>
-            </div>
-          </div>
-
-          <div class="layout-grid two-grid">
-            <div class="panel">
-              <div class="section-head">
-                <div>
-                  <p class="eyebrow">Biggest climbs</p>
-                  <h3>Top 3 skills</h3>
-                  <p class="muted">Ranked by XP gained this year</p>
-                </div>
-              </div>
-              <div
-                v-for="skill in profile.topSkillGains"
-                :key="skill.name"
-                class="bar-row"
-              >
-                <div class="bar-label">
-                  <div class="icon-title">
-                    <img
-                      class="skill-icon"
-                      :src="skillIcon(skill.name)"
-                      :alt="skill.name"
-                    />
-                    <span class="skill-name">{{ titleCase(skill.name) }}</span>
-                  </div>
-                  <span class="muted">{{ formatCompact(skill.xpGained) }} XP</span>
-                </div>
-                <div class="bar-track">
-                  <div
-                    class="bar-fill"
-                    :style="{ width: skillBarWidth(skill, profile.topSkillGains[0].xpGained) }"
-                  ></div>
-                </div>
-                <p class="muted tiny">
-                  Lv {{ skill.oldLevel }} → {{ skill.newLevel }}
-                  · +{{ formatNumber(skill.levelGained) }} levels
-                </p>
-              </div>
-            </div>
-
-            <div class="panel lane-panel">
-              <div class="section-head">
-                <p class="eyebrow">Leaderboard lane</p>
-              </div>
-              <div v-if="leaderboardSpot">
-                <div
-                  v-for="entry in leaderboardSpot.entries"
-                  :key="entry.player"
-                  class="lane-row"
-                  :class="{ self: entry.self }"
-                >
-                  <div>
-                    <p class="label">
-                      <span
-                        v-if="entry.self && overallMovement"
-                        class="chev"
-                        :class="{
-                          up: overallMovement.movement > 0,
-                          down: overallMovement.movement < 0,
-                          flat: overallMovement.movement === 0
-                        }"
-                      >
-                        <span v-if="overallMovement.movement > 0">▲</span>
-                        <span v-else-if="overallMovement.movement < 0">▼</span>
-                        <span v-else>•</span>
-                      </span>
-                      #{{ entry.rank }} · {{ entry.player }}
-                    </p>
-                    <p class="muted tiny">{{ formatCompact(entry.experience) }} XP</p>
-                  </div>
-                  <span class="chip lane-chip" :class="{ self: entry.self }">Lv {{ entry.level }}</span>
-                </div>
-              </div>
-              <p v-else class="muted">Not in the top 100 overall yet — keep pushing!</p>
-            </div>
-          </div>
-
-          <div class="panel dev-card" v-if="gitlabData">
-            <div class="section-head compact-head">
-              <div>
-                <p class="eyebrow">2009Scape GitLab stats</p>
-              </div>
-            </div>
-            <div class="dev-list">
-              <p class="label">
-                Top committers · {{ formatNumber(gitlabData.high_level_stats.total_commits) }}
-                total ({{ formatNumber(gitlabData.high_level_stats.unique_commit_authors) }} authors)
-              </p>
-              <div class="chips">
-                <span
-                  v-for="author in topCommitters"
-                  :key="author.author"
-                  class="chip"
-                >
-                  {{ author.author }} · #{{ author.commits }}
-                </span>
-              </div>
-            </div>
-            <div class="dev-list">
-              <p class="label">Top merge requests</p>
-              <div class="chips">
-                <span
-                  v-for="author in topMergeAuthors"
-                  :key="author.author"
-                  class="chip soft"
-                >
-                  {{ author.author }} · {{ author.merge_requests_created }}
-                </span>
-              </div>
-            </div>
-            <div class="dev-list" v-if="topLineTactician">
-              <p class="label">
-                Most lines · +{{ formatCompact(gitlabData.high_level_stats.total_lines_added) }}
-                / -{{ formatCompact(gitlabData.high_level_stats.total_lines_removed) }}
-                (Net {{ formatCompact(gitlabData.high_level_stats.net_lines) }})
-              </p>
-              <div class="chips">
-                <span
-                  v-for="author in topLineHeroes"
-                  :key="author.author"
-                  class="chip"
-                >
-                  {{ author.author }} · {{ formatCompact(author.total_lines_touched) }}
-                </span>
-              </div>
-            </div>
-          </div>
-        </section>
-      </main>
+    <section class="panel community-stats" aria-labelledby="community-heading">
+    <div class="community-heading">
+      <h2 class="panel-title" id="community-heading">Community stats</h2>
+      <p class="muted">Players in both December captures</p>
     </div>
-  </body>
+    <dl class="community-metrics">
+      <div>
+        <dt>Total XP gained</dt>
+        <dd class="community-number" title="12,174,502,040 XP">12.17B</dd>
+      </div>
+      <div>
+        <dt>New 99s</dt>
+        <dd class="community-number">420</dd>
+      </div>
+      <div>
+        <dt title="By players gaining XP, excluding Hitpoints">Most popular skill</dt>
+        <dd class="community-skill"><span class="skill-icon icon-strength" aria-hidden="true"></span>Strength</dd>
+        <dd class="community-detail">675 players gained XP</dd>
+      </div>
+    </dl>
+  </section>
+
+<div class="home-overview">
+  <section class="panel home-leaders" aria-labelledby="top-players-heading">
+    <div class="section-head">
+      <h2 class="panel-title" id="top-players-heading">Top players</h2>
+      <a class="ladder-link" href="./leaderboards.html">Total XP ladder</a>
+    </div>
+    <ol class="home-player-list">
+      <li>
+  <a class="player-chip" href="./report.html?player=einz">
+    <span class="home-player-rank">1</span>
+    <span class="home-player-name">einz</span>
+    <span class="home-player-xp">2.26B XP</span>
+  </a>
+</li>
+<li>
+  <a class="player-chip" href="./report.html?player=amarok">
+    <span class="home-player-rank">2</span>
+    <span class="home-player-name">amarok</span>
+    <span class="home-player-xp">1.02B XP</span>
+  </a>
+</li>
+<li>
+  <a class="player-chip" href="./report.html?player=kirayaba">
+    <span class="home-player-rank">3</span>
+    <span class="home-player-name">kirayaba</span>
+    <span class="home-player-xp">993.21M XP</span>
+  </a>
+</li>
+<li>
+  <a class="player-chip" href="./report.html?player=shadow94">
+    <span class="home-player-rank">4</span>
+    <span class="home-player-name">shadow94</span>
+    <span class="home-player-xp">720.72M XP</span>
+  </a>
+</li>
+<li>
+  <a class="player-chip" href="./report.html?player=nie">
+    <span class="home-player-rank">5</span>
+    <span class="home-player-name">nie</span>
+    <span class="home-player-xp">709.39M XP</span>
+  </a>
+</li>
+    </ol>
+  </section>
+  <section class="panel skill-leaders" aria-labelledby="skill-leaders-heading">
+    <div class="section-head">
+      <h2 class="panel-title" id="skill-leaders-heading">Top XP gainers by skill</h2>
+      <a class="ladder-link" href="./leaderboards.html?skill=attack">Skill ladders</a>
+    </div>
+    <p class="skill-baseline muted">December 2025 baseline · 0 XP for new entries</p>
+    <ul class="skill-leader-grid">
+      <li><a class="skill-leader-tile" href="./leaderboards.html?skill=attack">
+    <span class="skill-leader-name">
+      <span class="skill-icon icon-attack" aria-hidden="true"></span>
+      <span><span class="skill-leader-label">Attack</span>
+      <strong class="skill-leader-player">ned</strong></span>
+    </span>
+    <span class="skill-gain" title="52,377,127 XP gained">+52.38M XP gained</span>
+    <span class="skill-total" title="65,412,402 total XP">65.41M total XP</span>
+  </a></li>
+<li><a class="skill-leader-tile" href="./leaderboards.html?skill=hitpoints">
+    <span class="skill-leader-name">
+      <span class="skill-icon icon-hitpoints" aria-hidden="true"></span>
+      <span><span class="skill-leader-label">Hitpoints</span>
+      <strong class="skill-leader-player">dudio</strong></span>
+    </span>
+    <span class="skill-gain" title="34,618,235 XP gained">+34.62M XP gained</span>
+    <span class="skill-total" title="81,972,634 total XP">81.97M total XP</span>
+  </a></li>
+<li><a class="skill-leader-tile" href="./leaderboards.html?skill=mining">
+    <span class="skill-leader-name">
+      <span class="skill-icon icon-mining" aria-hidden="true"></span>
+      <span><span class="skill-leader-label">Mining</span>
+      <strong class="skill-leader-player">player_name</strong></span>
+    </span>
+    <span class="skill-gain" title="34,754,655 XP gained">+34.75M XP gained</span>
+    <span class="skill-total" title="91,757,998 total XP">91.76M total XP</span>
+  </a></li>
+<li><a class="skill-leader-tile" href="./leaderboards.html?skill=strength">
+    <span class="skill-leader-name">
+      <span class="skill-icon icon-strength" aria-hidden="true"></span>
+      <span><span class="skill-leader-label">Strength</span>
+      <strong class="skill-leader-player">dudio</strong></span>
+    </span>
+    <span class="skill-gain" title="28,501,374 XP gained">+28.50M XP gained</span>
+    <span class="skill-total" title="53,194,878 total XP">53.19M total XP</span>
+  </a></li>
+<li><a class="skill-leader-tile" href="./leaderboards.html?skill=agility">
+    <span class="skill-leader-name">
+      <span class="skill-icon icon-agility" aria-hidden="true"></span>
+      <span><span class="skill-leader-label">Agility</span>
+      <strong class="skill-leader-player">player_boss</strong></span>
+    </span>
+    <span class="skill-gain" title="13,092,993 XP gained">+13.09M XP gained</span>
+    <span class="skill-total" title="13,092,993 total XP">13.09M total XP</span>
+  </a></li>
+<li><a class="skill-leader-tile" href="./leaderboards.html?skill=smithing">
+    <span class="skill-leader-name">
+      <span class="skill-icon icon-smithing" aria-hidden="true"></span>
+      <span><span class="skill-leader-label">Smithing</span>
+      <strong class="skill-leader-player">volatile_one</strong></span>
+    </span>
+    <span class="skill-gain" title="13,176,383 XP gained">+13.18M XP gained</span>
+    <span class="skill-total" title="13,176,383 total XP">13.18M total XP</span>
+  </a></li>
+<li><a class="skill-leader-tile" href="./leaderboards.html?skill=defence">
+    <span class="skill-leader-name">
+      <span class="skill-icon icon-defence" aria-hidden="true"></span>
+      <span><span class="skill-leader-label">Defence</span>
+      <strong class="skill-leader-player">nie</strong></span>
+    </span>
+    <span class="skill-gain" title="50,273,223 XP gained">+50.27M XP gained</span>
+    <span class="skill-total" title="88,869,634 total XP">88.87M total XP</span>
+  </a></li>
+<li><a class="skill-leader-tile" href="./leaderboards.html?skill=herblore">
+    <span class="skill-leader-name">
+      <span class="skill-icon icon-herblore" aria-hidden="true"></span>
+      <span><span class="skill-leader-label">Herblore</span>
+      <strong class="skill-leader-player">player_boss</strong></span>
+    </span>
+    <span class="skill-gain" title="13,071,181 XP gained">+13.07M XP gained</span>
+    <span class="skill-total" title="13,071,181 total XP">13.07M total XP</span>
+  </a></li>
+<li><a class="skill-leader-tile" href="./leaderboards.html?skill=fishing">
+    <span class="skill-leader-name">
+      <span class="skill-icon icon-fishing" aria-hidden="true"></span>
+      <span><span class="skill-leader-label">Fishing</span>
+      <strong class="skill-leader-player">dodgypenguin</strong></span>
+    </span>
+    <span class="skill-gain" title="40,582,703 XP gained">+40.58M XP gained</span>
+    <span class="skill-total" title="40,582,703 total XP">40.58M total XP</span>
+  </a></li>
+<li><a class="skill-leader-tile" href="./leaderboards.html?skill=ranged">
+    <span class="skill-leader-name">
+      <span class="skill-icon icon-ranged" aria-hidden="true"></span>
+      <span><span class="skill-leader-label">Ranged</span>
+      <strong class="skill-leader-player">einz</strong></span>
+    </span>
+    <span class="skill-gain" title="52,386,733 XP gained">+52.39M XP gained</span>
+    <span class="skill-total" title="200,000,000 total XP">200.00M total XP</span>
+  </a></li>
+<li><a class="skill-leader-tile" href="./leaderboards.html?skill=thieving">
+    <span class="skill-leader-name">
+      <span class="skill-icon icon-thieving" aria-hidden="true"></span>
+      <span><span class="skill-leader-label">Thieving</span>
+      <strong class="skill-leader-player">einz</strong></span>
+    </span>
+    <span class="skill-gain" title="68,267,634 XP gained">+68.27M XP gained</span>
+    <span class="skill-total" title="200,000,000 total XP">200.00M total XP</span>
+  </a></li>
+<li><a class="skill-leader-tile" href="./leaderboards.html?skill=cooking">
+    <span class="skill-leader-name">
+      <span class="skill-icon icon-cooking" aria-hidden="true"></span>
+      <span><span class="skill-leader-label">Cooking</span>
+      <strong class="skill-leader-player">amarok</strong></span>
+    </span>
+    <span class="skill-gain" title="148,561,155 XP gained">+148.56M XP gained</span>
+    <span class="skill-total" title="200,000,000 total XP">200.00M total XP</span>
+  </a></li>
+<li><a class="skill-leader-tile" href="./leaderboards.html?skill=prayer">
+    <span class="skill-leader-name">
+      <span class="skill-icon icon-prayer" aria-hidden="true"></span>
+      <span><span class="skill-leader-label">Prayer</span>
+      <strong class="skill-leader-player">laitela</strong></span>
+    </span>
+    <span class="skill-gain" title="13,281,370 XP gained">+13.28M XP gained</span>
+    <span class="skill-total" title="26,419,952 total XP">26.42M total XP</span>
+  </a></li>
+<li><a class="skill-leader-tile" href="./leaderboards.html?skill=crafting">
+    <span class="skill-leader-name">
+      <span class="skill-icon icon-crafting" aria-hidden="true"></span>
+      <span><span class="skill-leader-label">Crafting</span>
+      <strong class="skill-leader-player">volatile_one</strong></span>
+    </span>
+    <span class="skill-gain" title="13,351,857 XP gained">+13.35M XP gained</span>
+    <span class="skill-total" title="13,351,857 total XP">13.35M total XP</span>
+  </a></li>
+<li><a class="skill-leader-tile" href="./leaderboards.html?skill=firemaking">
+    <span class="skill-leader-name">
+      <span class="skill-icon icon-firemaking" aria-hidden="true"></span>
+      <span><span class="skill-leader-label">Firemaking</span>
+      <strong class="skill-leader-player">two3one</strong></span>
+    </span>
+    <span class="skill-gain" title="15,876,499 XP gained">+15.88M XP gained</span>
+    <span class="skill-total" title="15,885,299 total XP">15.89M total XP</span>
+  </a></li>
+<li><a class="skill-leader-tile" href="./leaderboards.html?skill=magic">
+    <span class="skill-leader-name">
+      <span class="skill-icon icon-magic" aria-hidden="true"></span>
+      <span><span class="skill-leader-label">Magic</span>
+      <strong class="skill-leader-player">einz</strong></span>
+    </span>
+    <span class="skill-gain" title="55,066,634 XP gained">+55.07M XP gained</span>
+    <span class="skill-total" title="85,760,261 total XP">85.76M total XP</span>
+  </a></li>
+<li><a class="skill-leader-tile" href="./leaderboards.html?skill=fletching">
+    <span class="skill-leader-name">
+      <span class="skill-icon icon-fletching" aria-hidden="true"></span>
+      <span><span class="skill-leader-label">Fletching</span>
+      <strong class="skill-leader-player">amarok</strong></span>
+    </span>
+    <span class="skill-gain" title="53,846,382 XP gained">+53.85M XP gained</span>
+    <span class="skill-total" title="86,470,711 total XP">86.47M total XP</span>
+  </a></li>
+<li><a class="skill-leader-tile" href="./leaderboards.html?skill=woodcutting">
+    <span class="skill-leader-name">
+      <span class="skill-icon icon-woodcutting" aria-hidden="true"></span>
+      <span><span class="skill-leader-label">Woodcutting</span>
+      <strong class="skill-leader-player">savoca</strong></span>
+    </span>
+    <span class="skill-gain" title="40,139,683 XP gained">+40.14M XP gained</span>
+    <span class="skill-total" title="40,139,683 total XP">40.14M total XP</span>
+  </a></li>
+<li><a class="skill-leader-tile" href="./leaderboards.html?skill=runecrafting">
+    <span class="skill-leader-name">
+      <span class="skill-icon icon-runecrafting" aria-hidden="true"></span>
+      <span><span class="skill-leader-label">Runecrafting</span>
+      <strong class="skill-leader-player">player_boss</strong></span>
+    </span>
+    <span class="skill-gain" title="13,074,431 XP gained">+13.07M XP gained</span>
+    <span class="skill-total" title="13,074,431 total XP">13.07M total XP</span>
+  </a></li>
+<li><a class="skill-leader-tile" href="./leaderboards.html?skill=slayer">
+    <span class="skill-leader-name">
+      <span class="skill-icon icon-slayer" aria-hidden="true"></span>
+      <span><span class="skill-leader-label">Slayer</span>
+      <strong class="skill-leader-player">einz</strong></span>
+    </span>
+    <span class="skill-gain" title="78,852,859 XP gained">+78.85M XP gained</span>
+    <span class="skill-total" title="197,143,168 total XP">197.14M total XP</span>
+  </a></li>
+<li><a class="skill-leader-tile" href="./leaderboards.html?skill=farming">
+    <span class="skill-leader-name">
+      <span class="skill-icon icon-farming" aria-hidden="true"></span>
+      <span><span class="skill-leader-label">Farming</span>
+      <strong class="skill-leader-player">amarok</strong></span>
+    </span>
+    <span class="skill-gain" title="161,257,754 XP gained">+161.26M XP gained</span>
+    <span class="skill-total" title="200,000,000 total XP">200.00M total XP</span>
+  </a></li>
+<li><a class="skill-leader-tile" href="./leaderboards.html?skill=construction">
+    <span class="skill-leader-name">
+      <span class="skill-icon icon-construction" aria-hidden="true"></span>
+      <span><span class="skill-leader-label">Construction</span>
+      <strong class="skill-leader-player">savoca</strong></span>
+    </span>
+    <span class="skill-gain" title="13,043,675 XP gained">+13.04M XP gained</span>
+    <span class="skill-total" title="13,043,675 total XP">13.04M total XP</span>
+  </a></li>
+<li><a class="skill-leader-tile" href="./leaderboards.html?skill=hunter">
+    <span class="skill-leader-name">
+      <span class="skill-icon icon-hunter" aria-hidden="true"></span>
+      <span><span class="skill-leader-label">Hunter</span>
+      <strong class="skill-leader-player">dudio</strong></span>
+    </span>
+    <span class="skill-gain" title="26,646,585 XP gained">+26.65M XP gained</span>
+    <span class="skill-total" title="44,844,395 total XP">44.84M total XP</span>
+  </a></li>
+<li><a class="skill-leader-tile" href="./leaderboards.html?skill=summoning">
+    <span class="skill-leader-name">
+      <span class="skill-icon icon-summoning" aria-hidden="true"></span>
+      <span><span class="skill-leader-label">Summoning</span>
+      <strong class="skill-leader-player">goblinslayer</strong></span>
+    </span>
+    <span class="skill-gain" title="14,094,722 XP gained">+14.09M XP gained</span>
+    <span class="skill-total" title="14,094,722 total XP">14.09M total XP</span>
+  </a></li>
+    </ul>
+  </section>
+  <div id="landing-contributors"><section class="panel dev-card" aria-labelledby="contributors-heading">
+    <div class="section-head compact-head"><div>
+      <h2 class="panel-title" id="contributors-heading">Top contributors</h2>
+      <p class="muted small">2026 · Default-branch commits</p>
+    </div></div>
+    <div class="dev-list"><p class="label">Top committers · 279 total (30 authors)</p><div class="chips"><span class="chip">Bishop · 42</span>
+<span class="chip">oftheshire · 36</span>
+<span class="chip">Player Name · 34</span>
+<span class="chip">Sam Marder · 29</span>
+<span class="chip">Pwn · 22</span>
+<span class="chip">dam · 19</span>
+<span class="chip">Tooze · 15</span>
+<span class="chip">Oven Bread · 14</span>
+<span class="chip">Edie · 10</span>
+<span class="chip">GregF · 10</span></div></div>
+    <div class="dev-list"><p class="label">Top merge requests</p><div class="chips"><span class="chip soft">PlayerName · 51</span>
+<span class="chip soft">oftheshire · 45</span>
+<span class="chip soft">supersam654 · 44</span>
+<span class="chip soft">alltypesofcrazycrap · 42</span>
+<span class="chip soft">Magiepie1 · 34</span></div></div>
+    <div class="dev-list"><p class="label">Most lines · +2.19M / -185.77K (Net 2.01M)</p><div class="chips"><span class="chip">GregF · 2.24M</span>
+<span class="chip">Bishop · 56.77K</span>
+<span class="chip">oftheshire · 38.33K</span>
+<span class="chip">Player Name · 26.61K</span>
+<span class="chip">Oven Bread · 4.59K</span></div></div>
+  </section></div>
+</div>
+
+  </main>
+</body>
 </html>

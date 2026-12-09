@@ -1,285 +1,284 @@
 {
   "project": "2009scape%2F2009scape",
   "period": {
-    "from": "2025-01-01",
-    "to": "2025-12-06"
+    "from": "2026-01-01",
+    "to": "2026-12-09"
   },
   "high_level_stats": {
-    "total_commits": 195,
-    "total_lines_added": 60552,
-    "total_lines_removed": 30047,
-    "net_lines": 30505,
-    "unique_commit_authors": 27,
-    "merge_requests_created": 186,
-    "merge_requests_merged": 124
+    "total_commits": 279,
+    "total_lines_added": 2191294,
+    "total_lines_removed": 185774,
+    "net_lines": 2005520,
+    "unique_commit_authors": 30,
+    "merge_requests_created": 420,
+    "merge_requests_merged": 240
   },
   "top_committers_by_commits": [
     {
       "rank": 1,
-      "author": "Player Name",
-      "commits": 61,
-      "lines_added": 7771,
-      "lines_removed": 9325,
-      "total_lines_touched": 17096
+      "author": "Bishop",
+      "commits": 42,
+      "lines_added": 50012,
+      "lines_removed": 6755,
+      "total_lines_touched": 56767
     },
     {
       "rank": 2,
-      "author": "Oven Bread",
-      "commits": 29,
-      "lines_added": 15078,
-      "lines_removed": 1684,
-      "total_lines_touched": 16762
+      "author": "oftheshire",
+      "commits": 36,
+      "lines_added": 31360,
+      "lines_removed": 6966,
+      "total_lines_touched": 38326
     },
     {
       "rank": 3,
-      "author": "Syndromeramo",
-      "commits": 26,
-      "lines_added": 5216,
-      "lines_removed": 1693,
-      "total_lines_touched": 6909
+      "author": "Player Name",
+      "commits": 34,
+      "lines_added": 12836,
+      "lines_removed": 13770,
+      "total_lines_touched": 26606
     },
     {
       "rank": 4,
-      "author": "dam",
-      "commits": 18,
-      "lines_added": 1279,
-      "lines_removed": 1191,
-      "total_lines_touched": 2470
+      "author": "Sam Marder",
+      "commits": 29,
+      "lines_added": 627,
+      "lines_removed": 497,
+      "total_lines_touched": 1124
     },
     {
       "rank": 5,
-      "author": "GregF",
-      "commits": 13,
-      "lines_added": 18868,
-      "lines_removed": 4088,
-      "total_lines_touched": 22956
+      "author": "Pwn",
+      "commits": 22,
+      "lines_added": 477,
+      "lines_removed": 130,
+      "total_lines_touched": 607
     },
     {
       "rank": 6,
-      "author": "Kennynes",
-      "commits": 6,
-      "lines_added": 204,
-      "lines_removed": 190,
-      "total_lines_touched": 394
+      "author": "dam",
+      "commits": 19,
+      "lines_added": 1300,
+      "lines_removed": 588,
+      "total_lines_touched": 1888
     },
     {
       "rank": 7,
-      "author": "oftheshire",
-      "commits": 5,
-      "lines_added": 546,
-      "lines_removed": 169,
-      "total_lines_touched": 715
+      "author": "Tooze",
+      "commits": 15,
+      "lines_added": 555,
+      "lines_removed": 68,
+      "total_lines_touched": 623
     },
     {
       "rank": 8,
-      "author": "Lucid Enigma",
-      "commits": 4,
-      "lines_added": 154,
-      "lines_removed": 132,
-      "total_lines_touched": 286
+      "author": "Oven Bread",
+      "commits": 14,
+      "lines_added": 2662,
+      "lines_removed": 1929,
+      "total_lines_touched": 4591
     },
     {
       "rank": 9,
-      "author": "DeadlyGenga",
-      "commits": 4,
-      "lines_added": 732,
-      "lines_removed": 305,
-      "total_lines_touched": 1037
+      "author": "Edie",
+      "commits": 10,
+      "lines_added": 2867,
+      "lines_removed": 407,
+      "total_lines_touched": 3274
     },
     {
       "rank": 10,
-      "author": "sirdabalot",
-      "commits": 3,
-      "lines_added": 2399,
-      "lines_removed": 3473,
-      "total_lines_touched": 5872
+      "author": "GregF",
+      "commits": 10,
+      "lines_added": 2085270,
+      "lines_removed": 153361,
+      "total_lines_touched": 2238631
     }
   ],
   "top_committers_by_lines_touched": [
     {
       "rank": 1,
       "author": "GregF",
-      "total_lines_touched": 22956,
-      "lines_added": 18868,
-      "lines_removed": 4088,
-      "commits": 13
+      "commits": 10,
+      "lines_added": 2085270,
+      "lines_removed": 153361,
+      "total_lines_touched": 2238631
     },
     {
       "rank": 2,
-      "author": "Player Name",
-      "total_lines_touched": 17096,
-      "lines_added": 7771,
-      "lines_removed": 9325,
-      "commits": 61
+      "author": "Bishop",
+      "commits": 42,
+      "lines_added": 50012,
+      "lines_removed": 6755,
+      "total_lines_touched": 56767
     },
     {
       "rank": 3,
-      "author": "Oven Bread",
-      "total_lines_touched": 16762,
-      "lines_added": 15078,
-      "lines_removed": 1684,
-      "commits": 29
+      "author": "oftheshire",
+      "commits": 36,
+      "lines_added": 31360,
+      "lines_removed": 6966,
+      "total_lines_touched": 38326
     },
     {
       "rank": 4,
-      "author": "Tom Vanlaer",
-      "total_lines_touched": 15071,
-      "lines_added": 7520,
-      "lines_removed": 7551,
-      "commits": 2
+      "author": "Player Name",
+      "commits": 34,
+      "lines_added": 12836,
+      "lines_removed": 13770,
+      "total_lines_touched": 26606
     },
     {
       "rank": 5,
-      "author": "Syndromeramo",
-      "total_lines_touched": 6909,
-      "lines_added": 5216,
-      "lines_removed": 1693,
-      "commits": 26
+      "author": "Oven Bread",
+      "commits": 14,
+      "lines_added": 2662,
+      "lines_removed": 1929,
+      "total_lines_touched": 4591
     },
     {
       "rank": 6,
-      "author": "sirdabalot",
-      "total_lines_touched": 5872,
-      "lines_added": 2399,
-      "lines_removed": 3473,
-      "commits": 3
+      "author": "Edie",
+      "commits": 10,
+      "lines_added": 2867,
+      "lines_removed": 407,
+      "total_lines_touched": 3274
     },
     {
       "rank": 7,
       "author": "dam",
-      "total_lines_touched": 2470,
-      "lines_added": 1279,
-      "lines_removed": 1191,
-      "commits": 18
+      "commits": 19,
+      "lines_added": 1300,
+      "lines_removed": 588,
+      "total_lines_touched": 1888
     },
     {
       "rank": 8,
-      "author": "DeadlyGenga",
-      "total_lines_touched": 1037,
-      "lines_added": 732,
-      "lines_removed": 305,
-      "commits": 4
+      "author": "Syndromeramo",
+      "commits": 3,
+      "lines_added": 740,
+      "lines_removed": 651,
+      "total_lines_touched": 1391
     },
     {
       "rank": 9,
-      "author": "oftheshire",
-      "total_lines_touched": 715,
-      "lines_added": 546,
-      "lines_removed": 169,
-      "commits": 5
+      "author": "Sam Marder",
+      "commits": 29,
+      "lines_added": 627,
+      "lines_removed": 497,
+      "total_lines_touched": 1124
     },
     {
       "rank": 10,
-      "author": "Michael Veit",
-      "total_lines_touched": 422,
-      "lines_added": 422,
-      "lines_removed": 0,
-      "commits": 3
+      "author": "DeadlyGenga",
+      "commits": 4,
+      "lines_added": 560,
+      "lines_removed": 129,
+      "total_lines_touched": 689
     }
   ],
   "top_merge_request_authors_by_created": [
     {
       "rank": 1,
       "author": "PlayerName",
-      "merge_requests_created": 35
+      "merge_requests_created": 51
     },
     {
       "rank": 2,
-      "author": "syndromeramo",
-      "merge_requests_created": 31
+      "author": "oftheshire",
+      "merge_requests_created": 45
     },
     {
       "rank": 3,
-      "author": "real_damighty",
-      "merge_requests_created": 26
+      "author": "supersam654",
+      "merge_requests_created": 44
     },
     {
       "rank": 4,
-      "author": "ovenbreado",
-      "merge_requests_created": 20
+      "author": "alltypesofcrazycrap",
+      "merge_requests_created": 42
     },
     {
       "rank": 5,
-      "author": "kennynes1",
-      "merge_requests_created": 8
+      "author": "Magiepie1",
+      "merge_requests_created": 34
     },
     {
       "rank": 6,
-      "author": "1Poseidon3",
-      "merge_requests_created": 7
+      "author": "real_damighty",
+      "merge_requests_created": 32
     },
     {
       "rank": 7,
-      "author": "oftheshire",
-      "merge_requests_created": 7
+      "author": "iampwn",
+      "merge_requests_created": 28
     },
     {
       "rank": 8,
-      "author": "elbarto2",
-      "merge_requests_created": 6
+      "author": "ovenbreado",
+      "merge_requests_created": 26
     },
     {
       "rank": 9,
-      "author": "durent2",
-      "merge_requests_created": 5
+      "author": "psyopcutie",
+      "merge_requests_created": 20
     },
     {
       "rank": 10,
-      "author": "lucidenigma",
-      "merge_requests_created": 5
+      "author": "DillonWalsh",
+      "merge_requests_created": 15
     }
   ],
   "top_merge_request_authors_by_merged": [
     {
       "rank": 1,
-      "author": "PlayerName",
-      "merge_requests_merged": 27
+      "author": "oftheshire",
+      "merge_requests_merged": 32
     },
     {
       "rank": 2,
-      "author": "syndromeramo",
-      "merge_requests_merged": 26
+      "author": "supersam654",
+      "merge_requests_merged": 30
     },
     {
       "rank": 3,
-      "author": "real_damighty",
-      "merge_requests_merged": 18
+      "author": "alltypesofcrazycrap",
+      "merge_requests_merged": 29
     },
     {
       "rank": 4,
+      "author": "PlayerName",
+      "merge_requests_merged": 28
+    },
+    {
+      "rank": 5,
+      "author": "iampwn",
+      "merge_requests_merged": 22
+    },
+    {
+      "rank": 6,
+      "author": "Magiepie1",
+      "merge_requests_merged": 15
+    },
+    {
+      "rank": 7,
+      "author": "real_damighty",
+      "merge_requests_merged": 14
+    },
+    {
+      "rank": 8,
       "author": "ovenbreado",
       "merge_requests_merged": 13
     },
     {
-      "rank": 5,
-      "author": "oftheshire",
-      "merge_requests_merged": 5
-    },
-    {
-      "rank": 6,
-      "author": "kennynes1",
-      "merge_requests_merged": 5
-    },
-    {
-      "rank": 7,
-      "author": "lucidenigma",
-      "merge_requests_merged": 4
-    },
-    {
-      "rank": 8,
-      "author": "broseki",
-      "merge_requests_merged": 3
-    },
-    {
       "rank": 9,
-      "author": "ryannathans",
-      "merge_requests_merged": 2
+      "author": "Gregf36665",
+      "merge_requests_merged": 10
     },
     {
       "rank": 10,
-      "author": "Ceikry",
-      "merge_requests_merged": 2
+      "author": "psyopcutie",
+      "merge_requests_merged": 10
     }
   ]
 }
-

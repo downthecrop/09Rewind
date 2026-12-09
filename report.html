@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Player report · 2009Scape Wrapped 2026</title>
+  <link rel="stylesheet" href="./style.css" />
+  <link rel="stylesheet" href="./skill-icons.css" />
+  <script type="module" src="./js/main.js"></script>
+</head>
+<body>
+  <main class="page report-page">
+    <header class="report-toolbar">
+  <a href="./" class="xp-link">← Wrapped 2026</a>
+  <form class="lookup" action="./report.html" method="get">
+    <input name="player" required autocomplete="off" placeholder="Your username" aria-label="Username" />
+    <button type="submit">Unwrap me</button>
+  </form>
+</header>
+
+    <div id="report" v-cloak><section v-if="errorMessage" class="card error-card" role="alert">
+  <p class="eyebrow">Heads up</p>
+  <p class="lede">{{ errorMessage }}</p>
+</section>
+
+<section v-if="profile" class="card wrapped-card" id="wrapped-card">
+  <div class="wrapped-header">
+    <div class="profile-identity">
+      <p class="eyebrow">2026 Progress</p>
+      <h2>{{ profile.displayName }}</h2>
+      <div class="share">
+        <button class="ghost" :disabled="saving" :aria-busy="saving" @click="saveImage">Save image</button>
+        <p v-if="saveError" class="muted small" role="alert">{{ saveError }}</p>
+      </div>
+    </div>
+
+    <div class="profile-rank">
+      <span v-if="profile.isNew" class="new-player-badge" title="Absent from the December 2025 capture">New player</span>
+      <template v-if="profile.overallRank">
+        <p class="label">Overall XP rank</p>
+        <div class="profile-rank-line">
+          <strong>#{{ formatNumber(profile.overallRank.rank) }}</strong>
+          <span
+            v-if="profile.overallRank.previousRank !== null"
+            class="rank-delta"
+            :class="profile.overallRank.movement.direction"
+            :title="profile.overallRank.movement.description"
+          >
+            <span aria-hidden="true">{{ profile.overallRank.movement.label }}</span>
+            <span class="sr-only">{{ profile.overallRank.movement.description }}</span>
+          </span>
+        </div>
+        <p v-if="profile.overallRank.previousRank !== null" class="muted small">
+          #{{ formatNumber(profile.overallRank.previousRank) }} → #{{ formatNumber(profile.overallRank.rank) }}
+        </p>
+      </template>
+      <template v-else>
+        <p class="label">Total level</p>
+        <div class="profile-rank-line"><strong>{{ formatNumber(profile.totalNewLevel) }}</strong></div>
+      </template>
+    </div>
+  </div>
+
+  <div class="combo-grid profile-stats">
+    <div class="combo-card">
+      <p class="label">XP gained</p>
+      <p class="stat-number" :title="formatNumber(profile.totalXpGained) + ' XP'">+{{ formatCompact(profile.totalXpGained) }}</p>
+    </div>
+    <div class="combo-card">
+      <p class="label">Total XP</p>
+      <p class="stat-number" :title="formatNumber(profile.totalNewXp) + ' XP'">{{ formatCompact(profile.totalNewXp) }}</p>
+    </div>
+    <div class="combo-card">
+      <p class="label">Levels gained</p>
+      <p class="stat-number">+{{ formatNumber(profile.levelsGained) }}</p>
+    </div>
+  </div>
+
+  <div class="layout-grid two-grid">
+    <div class="stack">
+      <div class="panel favorite">
+        <div class="icon-title">
+          <span class="skill-icon" :class="skillIconClass(profile.favouriteSkill.name)" aria-hidden="true"></span>
+          <div>
+            <p class="label">Favorite skill</p>
+            <h3>{{ titleCase(profile.favouriteSkill.name) }}</h3>
+          </div>
+          <span class="favorite-xp muted">{{ formatCompact(profile.favouriteSkill.xpGained) }} XP gained</span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3 class="section-head">Skill XP gains</h3>
+        <ul v-if="profile.skillGains.length" class="skill-gain-list">
+          <li v-for="skill in profile.skillGains" :key="skill.name" class="skill-gain-row">
+            <span
+              class="skill-icon"
+              :class="skillIconClass(skill.name)"
+              :title="titleCase(skill.name)"
+              aria-hidden="true"
+            ></span>
+            <span class="sr-only">{{ titleCase(skill.name) }}</span>
+            <span class="bar-track" aria-hidden="true">
+              <span class="bar-fill" :style="{ width: skill.width }"></span>
+            </span>
+            <span class="skill-gain-value" :title="formatNumber(skill.xpGained) + ' XP gained'">
+              {{ formatCompact(skill.xpGained) }}<span class="sr-only"> XP gained</span>
+            </span>
+          </li>
+        </ul>
+        <p v-else class="muted small">0 XP gained across all skills.</p>
+      </div>
+
+      <div class="panel">
+        <h3 class="section-head">Levels in top XP skills</h3>
+        <ul class="skill-level-list">
+          <li v-for="skill in profile.topSkillGains" :key="skill.name" class="skill-level-row">
+            <span
+              class="skill-icon"
+              :class="skillIconClass(skill.name)"
+              :title="titleCase(skill.name)"
+              aria-hidden="true"
+            ></span>
+            <span class="sr-only">{{ titleCase(skill.name) }}</span>
+            <span class="muted">Lv {{ skill.oldLevel }} → {{ skill.newLevel }}</span>
+            <span class="level-change">+{{ formatNumber(skill.levelGained) }} levels</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="stack">
+      <div class="panel">
+        <h3 class="section-head">Top 100 movements</h3>
+        <div v-if="profile.movements.length" class="movement-stack">
+          <div
+            v-for="move in profile.movements.slice(0, 5)"
+            :key="move.label"
+            class="movement-row"
+          >
+            <div class="movement-skill">
+              <span class="skill-icon" :class="skillIconClass(move.label)" aria-hidden="true"></span>
+              <span>{{ move.label }}</span>
+            </div>
+            <span class="movement-positions muted">{{ moveCopy(move) }}</span>
+            <span
+              class="movement-pill"
+              :class="{ fresh: move.oldRank === null, down: move.movement < 0, neutral: move.movement === 0 }"
+            >
+              <span v-if="move.oldRank === null">New</span>
+              <span v-else-if="move.movement > 0">↑ {{ move.movement }}</span>
+              <span v-else-if="move.movement === 0">0</span>
+              <span v-else>↓ {{ Math.abs(move.movement) }}</span>
+            </span>
+          </div>
+        </div>
+        <p v-else class="muted small">No top 100 finishes in this capture.</p>
+      </div>
+
+      <div class="panel lane-panel">
+        <h3 class="section-head">Leaderboard lane</h3>
+        <div v-if="profile.lane.length">
+          <div
+            v-for="entry in profile.lane"
+            :key="entry.player"
+            class="lane-row"
+            :class="{ self: entry.self }"
+          >
+            <span class="lane-player">
+              <span
+                v-if="entry.self && profile.overallRank.previousRank !== null"
+                class="chev"
+                :class="profile.overallRank.movement.direction"
+                aria-hidden="true"
+              >
+                <span v-if="profile.overallRank.movement.direction === 'up'">↑</span>
+                <span v-else-if="profile.overallRank.movement.direction === 'down'">↓</span>
+                <span v-else>•</span>
+              </span>
+              #{{ formatNumber(entry.rank) }} ·
+              <a :href="reportUrl(entry.player)" :aria-current="entry.self ? 'page' : null">{{ entry.player }}</a>
+            </span>
+            <span class="muted lane-xp">{{ formatCompact(entry.experience) }} XP</span>
+            <span class="chip lane-chip" :class="{ self: entry.self }">Lv {{ entry.level }}</span>
+          </div>
+        </div>
+        <p v-else class="muted small">Leaderboard lane unavailable.</p>
+      </div>
+    </div>
+  </div>
+</section>
+</div>
+    <section class="card loading-card report-loading" role="status">
+      <div class="spinner"></div><p>Loading your report…</p>
+    </section>
+  </main>
+</body>
+</html>

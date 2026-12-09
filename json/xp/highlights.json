@@ -1,0 +1,122 @@
+{
+  "attack": {
+    "player": "ned",
+    "experience": 65412402.000000276,
+    "gained": 52377127.000000164
+  },
+  "defence": {
+    "player": "nie",
+    "experience": 88869634.46666661,
+    "gained": 50273222.91666668
+  },
+  "strength": {
+    "player": "dudio",
+    "experience": 53194878.25000044,
+    "gained": 28501374.166667406
+  },
+  "hitpoints": {
+    "player": "dudio",
+    "experience": 81972633.87811473,
+    "gained": 34618234.59062354
+  },
+  "ranged": {
+    "player": "einz",
+    "experience": 200000000.0,
+    "gained": 52386732.5
+  },
+  "prayer": {
+    "player": "laitela",
+    "experience": 26419951.5,
+    "gained": 13281370.0
+  },
+  "magic": {
+    "player": "einz",
+    "experience": 85760261.25,
+    "gained": 55066633.75
+  },
+  "cooking": {
+    "player": "amarok",
+    "experience": 200000000.0,
+    "gained": 148561155.0
+  },
+  "woodcutting": {
+    "player": "savoca",
+    "experience": 40139682.5,
+    "gained": 40139682.5
+  },
+  "fletching": {
+    "player": "amarok",
+    "experience": 86470711.0,
+    "gained": 53846381.5
+  },
+  "fishing": {
+    "player": "dodgypenguin",
+    "experience": 40582702.525,
+    "gained": 40582702.525
+  },
+  "firemaking": {
+    "player": "two3one",
+    "experience": 15885299.114999577,
+    "gained": 15876499.114999577
+  },
+  "crafting": {
+    "player": "volatile_one",
+    "experience": 13351856.5,
+    "gained": 13351856.5
+  },
+  "smithing": {
+    "player": "volatile_one",
+    "experience": 13176382.5,
+    "gained": 13176382.5
+  },
+  "mining": {
+    "player": "player_name",
+    "experience": 91757997.5,
+    "gained": 34754655.0
+  },
+  "herblore": {
+    "player": "player_boss",
+    "experience": 13071181.0,
+    "gained": 13071181.0
+  },
+  "agility": {
+    "player": "player_boss",
+    "experience": 13092993.0,
+    "gained": 13092993.0
+  },
+  "thieving": {
+    "player": "einz",
+    "experience": 200000000.0,
+    "gained": 68267634.0
+  },
+  "slayer": {
+    "player": "einz",
+    "experience": 197143167.75,
+    "gained": 78852859.0
+  },
+  "farming": {
+    "player": "amarok",
+    "experience": 200000000.0,
+    "gained": 161257754.16666666
+  },
+  "runecrafting": {
+    "player": "player_boss",
+    "experience": 13074431.0,
+    "gained": 13074431.0
+  },
+  "hunter": {
+    "player": "dudio",
+    "experience": 44844395.0,
+    "gained": 26646585.0
+  },
+  "construction": {
+    "player": "savoca",
+    "experience": 13043675.0,
+    "gained": 13043675.0
+  },
+  "summoning": {
+    "player": "goblinslayer",
+    "experience": 14094721.5,
+    "gained": 14094721.5
+  }
+}
